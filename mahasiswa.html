@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Mahasiswa - MyWayZone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>🌐 MyWayZone</header>
+  <nav>
+    <button onclick="navigate('index.html')">🏠 Home</button>
+    <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+    <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+    <button onclick="navigate('tugas.html')">📚 Tugas</button>
+    <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+    <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+  </nav>
+
+  <main>
+    <section>
+      <h2>👩‍🎓 Daftar Mahasiswa</h2>
+
+      <form id="formMahasiswa">
+        <div class="form-row">
+          <input type="hidden" id="editIndex">
+          <input type="text" id="nama" placeholder="Nama Mahasiswa" required>
+          <input type="text" id="nim" placeholder="NIM" required>
+          <input type="text" id="notelp" placeholder="No. Telepon" required>
+          <input type="text" id="alamat" placeholder="Alamat" required>
+          <button type="submit" class="btn">Simpan</button>
+        </div>
+      </form>
+
+      <table id="tabelMahasiswa">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>NIM</th>
+            <th>No. Telepon</th>
+            <th>Alamat</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+<footer>
+  🌐 MyWayZone. | 
+  <a href="#">CaraKu.</a> |
+  <a href="#">JalanKu.</a> | 
+  <a href="#">ZonaKu.</a>
+</footer>
+
+  <script src="script.js"></script>
+  <script>
+    // === DAFTAR MAHASISWA ===
+    const form = document.getElementById('formMahasiswa');
+    const tabel = document.querySelector('#tabelMahasiswa tbody');
+    const inputNama = document.getElementById('nama');
+    const inputNim = document.getElementById('nim');
+    const inputTelp = document.getElementById('notelp');
+    const inputAlamat = document.getElementById('alamat');
+    const editIndex = document.getElementById('editIndex');
+
+    // Ambil data awal dari localStorage
+    let dataMahasiswa = JSON.parse(localStorage.getItem('mahasiswa')) || [];
+
+    // Tampilkan data ke tabel
+    function renderMahasiswa() {
+      tabel.innerHTML = "";
+      if (dataMahasiswa.length === 0) {
+        tabel.innerHTML = `<tr><td colspan="6">Belum ada data mahasiswa.</td></tr>`;
+        return;
+      }
+
+      dataMahasiswa.forEach((mhs, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${mhs.nama}</td>
+          <td>${mhs.nim}</td>
+          <td>${mhs.notelp}</td>
+          <td>${mhs.alamat}</td>
+          <td>
+            <button class="btn-edit" onclick="editMahasiswa(${i})">Edit</button>
+            <button class="btn-del" onclick="hapusMahasiswa(${i})">Hapus</button>
+          </td>
+        `;
+        tabel.appendChild(tr);
+      });
+    }
+
+    // Simpan data
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const mhsBaru = {
+        nama: inputNama.value.trim(),
+        nim: inputNim.value.trim(),
+        notelp: inputTelp.value.trim(),
+        alamat: inputAlamat.value.trim()
+      };
+
+      if (editIndex.value === "") {
+        dataMahasiswa.push(mhsBaru);
+      } else {
+        dataMahasiswa[editIndex.value] = mhsBaru;
+        editIndex.value = "";
+      }
+
+      localStorage.setItem('mahasiswa', JSON.stringify(dataMahasiswa));
+      form.reset();
+      renderMahasiswa();
+    });
+
+    // Edit data
+    function editMahasiswa(i) {
+      const mhs = dataMahasiswa[i];
+      inputNama.value = mhs.nama;
+      inputNim.value = mhs.nim;
+      inputTelp.value = mhs.notelp;
+      inputAlamat.value = mhs.alamat;
+      editIndex.value = i;
+    }
+
+    // Hapus data
+    function hapusMahasiswa(i) {
+      if (confirm("Yakin ingin menghapus data ini?")) {
+        dataMahasiswa.splice(i, 1);
+        localStorage.setItem('mahasiswa', JSON.stringify(dataMahasiswa));
+        renderMahasiswa();
+      }
+    }
+
+    renderMahasiswa();
+  </script>
+</body>
+</html>

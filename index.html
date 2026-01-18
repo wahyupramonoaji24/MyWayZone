@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 MyWayZone</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Tambahan khusus halaman depan */
+    main {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(90vh - 130px); /* menyesuaikan header+nav */
+      text-align: center;
+      color: #fff;
+      flex-direction: column;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    main h1 {
+      font-size: 2em;
+      color: #add8e6;
+      margin-bottom: 10px;
+    }
+
+    main p {
+      max-width: 700px;
+      font-size: 1.1em;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    table {
+      max-width: 600px;
+      margin: 30px auto 0;
+    }
+  </style>
+</head>
+<body>
+  <header>🌐 MyWayZone</header>
+  <nav>
+    <button onclick="navigate('index.html')">🏠 Home</button>
+    <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+    <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+    <button onclick="navigate('tugas.html')">📚 Tugas</button>
+    <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+    <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+  </nav>
+
+  <main>
+    <h1>Selamat Datang di MyWayZone</h1>
+    <p>
+      Platform sederhana untuk mengelola data akademik, jadwal, tugas, dan informasi mahasiswa.<br>
+      Semua data tersimpan secara lokal di browser Anda melalui <b>localStorage</b>.
+    </p>
+
+    <div class="notice">
+      <strong>MyWayZone :</strong> *Setiap Langkah Terasa Lebih Terarah*
+    </div>
+
+    <h3>📊 Statistik Cepat</h3>
+    <table>
+      <thead>
+        <tr><th>Modul</th><th>Jumlah Data</th></tr>
+      </thead>
+      <tbody id="statistik-dashboard">
+        <tr><td>Daftar Mahasiswa</td><td id="countMahasiswa">0</td></tr>
+        <tr><td>Jadwal Kuliah</td><td id="countJadwal">0</td></tr>
+        <tr><td>Tugas</td><td id="countTugas">0</td></tr>
+        <tr><td>Kelompok</td><td id="countKelompok">0</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+  🌐 MyWayZone. | 
+    <a href="#">CaraKu.</a> |
+    <a href="#">JalanKu.</a> | 
+    <a href="#">ZonaKu.</a>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Statistik cepat dari localStorage
+    document.getElementById("countMahasiswa").innerText = getDataCount("mahasiswa");
+    document.getElementById("countJadwal").innerText = getDataCount("jadwal");
+    document.getElementById("countTugas").innerText = getDataCount("tugas");
+    document.getElementById("countKelompok").innerText = getDataCount("daftarKelompok");
+  </script>
+</body>
+</html>

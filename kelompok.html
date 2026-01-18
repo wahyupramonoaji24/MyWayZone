@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelompok - MyWayZone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>🌐 MyWayZone</header>
+  <nav>
+    <button onclick="navigate('index.html')">🏠 Home</button>
+    <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+    <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+    <button onclick="navigate('tugas.html')">📚 Tugas</button>
+    <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+    <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+  </nav>
+
+  <main>
+    <section>
+      <h2>👥 Kelompok Mahasiswa</h2>
+
+      <form id="formKelompok">
+        <div class="form-row">
+          <input type="text" id="namaKelompok" placeholder="Nama Kelompok" required>
+          <select id="mataKuliah" required>
+            <option value="">-- Pilih Mata Kuliah --</option>
+            <option value="Sistem Informasi Manajemen">Sistem Informasi Manajemen</option>
+            <option value="Pengolahan Citra Digital">Pengolahan Citra Digital</option>
+            <option value="Machine Learning">Machine Learning</option>
+            <option value="Kecerdasan Buatan">Kecerdasan Buatan</option>
+            <option value="Teknik Riset Operasional">Teknik Riset Operasional</option>
+            <option value="Pemrograman Web I">Pemrograman Web I</option>
+            <option value="Metode Penelitian">Metode Penelitian</option>
+            <option value="Digital Entrepreneurship">Digital Entrepreneurship</option>
+          </select>
+          <input type="text" id="ketuaKelompok" placeholder="Ketua Kelompok" required>
+        </div>
+
+        <div id="anggotaWrapper">
+          <div class="anggota-item">
+            <input type="text" class="anggotaInput" placeholder="Nama Anggota 1" required>
+          </div>
+        </div>
+        <button type="button" class="btn btn-add" onclick="tambahAnggota()">+ Tambah Anggota</button>
+
+        <div class="form-row">
+          <input type="text" id="topikKelompok" placeholder="Topik Kelompok" required>
+          <input type="text" id="dosenPembimbing" placeholder="Dosen Pembimbing" required>
+        </div>
+        <button type="submit" class="btn">Simpan Kelompok</button>
+      </form>
+
+      <table id="tabelKelompok">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Mata Kuliah</th>
+            <th>Nama Kelompok</th>
+            <th>Ketua</th>
+            <th>Anggota</th>
+            <th>Topik</th>
+            <th>Dosen Pembimbing</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+<footer>
+  🌐 MyWayZone. | 
+  <a href="#">CaraKu.</a> |
+  <a href="#">JalanKu.</a> | 
+  <a href="#">ZonaKu.</a>
+</footer>
+
+  <script>
+    // ===================== NAVIGATE =====================
+    function navigate(url) {
+      window.location.href = url;
+    }
+
+    // ===================== KELOMPOK =====================
+    const formKelompok = document.getElementById("formKelompok");
+    const tabelKelompok = document.querySelector("#tabelKelompok tbody");
+    const anggotaWrapper = document.getElementById("anggotaWrapper");
+
+    let daftarKelompok = JSON.parse(localStorage.getItem("daftarKelompok")) || [];
+
+    function renderKelompok() {
+      tabelKelompok.innerHTML = "";
+      if (daftarKelompok.length === 0) {
+        tabelKelompok.innerHTML = `<tr><td colspan="8">Belum ada data kelompok.</td></tr>`;
+        return;
+      }
+
+      daftarKelompok.forEach((kelompok, i) => {
+        const anggotaList = kelompok.anggota.map(a => `<li>${a}</li>`).join("");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${kelompok.mataKuliah}</td>
+          <td>${kelompok.namaKelompok}</td>
+          <td>${kelompok.ketua}</td>
+          <td><ol style="margin:0; padding-left:20px;">${anggotaList}</ol></td>
+          <td>${kelompok.topik}</td>
+          <td>${kelompok.dosen}</td>
+          <td>
+            <button class="btn btn-edit" onclick="editKelompok(${kelompok.id})">Edit</button>
+            <button class="btn btn-del" onclick="hapusKelompok(${kelompok.id})">Hapus</button>
+          </td>
+        `;
+        tabelKelompok.appendChild(tr);
+      });
+    }
+
+    formKelompok.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const namaKelompok = document.getElementById("namaKelompok").value.trim();
+      const mataKuliah = document.getElementById("mataKuliah").value;
+      const ketua = document.getElementById("ketuaKelompok").value.trim();
+      const topik = document.getElementById("topikKelompok").value.trim();
+      const dosen = document.getElementById("dosenPembimbing").value.trim();
+
+      const anggotaInputs = document.querySelectorAll(".anggotaInput");
+      const anggota = Array.from(anggotaInputs).map(i => i.value.trim()).filter(a => a !== "");
+
+      const kelompokBaru = {
+        id: Date.now(),
+        namaKelompok, mataKuliah, ketua, anggota, topik, dosen
+      };
+
+      daftarKelompok.push(kelompokBaru);
+      localStorage.setItem("daftarKelompok", JSON.stringify(daftarKelompok));
+      formKelompok.reset();
+      anggotaWrapper.innerHTML = `<div class="anggota-item"><input type="text" class="anggotaInput" placeholder="Nama Anggota 1" required></div>`;
+      renderKelompok();
+    });
+
+    function tambahAnggota() {
+      const jml = anggotaWrapper.querySelectorAll(".anggotaInput").length + 1;
+      const div = document.createElement("div");
+      div.classList.add("anggota-item");
+      div.innerHTML = `<input type="text" class="anggotaInput" placeholder="Nama Anggota ${jml}">`;
+      anggotaWrapper.appendChild(div);
+    }
+
+    function editKelompok(id) {
+      const k = daftarKelompok.find(k => k.id === id);
+      if (!k) return;
+
+      document.getElementById("namaKelompok").value = k.namaKelompok;
+      document.getElementById("mataKuliah").value = k.mataKuliah;
+      document.getElementById("ketuaKelompok").value = k.ketua;
+      document.getElementById("topikKelompok").value = k.topik;
+      document.getElementById("dosenPembimbing").value = k.dosen;
+
+      anggotaWrapper.innerHTML = "";
+      k.anggota.forEach((a, idx) => {
+        const div = document.createElement("div");
+        div.classList.add("anggota-item");
+        div.innerHTML = `<input type="text" class="anggotaInput" value="${a}" placeholder="Nama Anggota ${idx+1}">`;
+        anggotaWrapper.appendChild(div);
+      });
+
+      hapusKelompok(id);
+    }
+
+    function hapusKelompok(id) {
+      if (confirm("Yakin ingin menghapus data ini?")) {
+        daftarKelompok = daftarKelompok.filter(k => k.id !== id);
+        localStorage.setItem("daftarKelompok", JSON.stringify(daftarKelompok));
+        renderKelompok();
+      }
+    }
+
+    renderKelompok();
+  </script>
+</body>
+</html>

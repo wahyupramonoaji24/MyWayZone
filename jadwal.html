@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Kuliah - MyWayZone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>🌐 MyWayZone</header>
+  <nav>
+    <button onclick="navigate('index.html')">🏠 Home</button>
+    <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+    <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+    <button onclick="navigate('tugas.html')">📚 Tugas</button>
+    <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+    <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+  </nav>
+
+  <main>
+    <section>
+      <h2>📅 Jadwal Kuliah</h2>
+
+      <form id="formJadwal">
+        <div class="form-row">
+          <input type="hidden" id="editIndex">
+          <input type="text" id="hari" placeholder="Hari" required>
+          <input type="text" id="mulai" placeholder="Mulai" required>
+          <input type="text" id="selesai" placeholder="Selesai" required>
+          <input type="text" id="matkul" placeholder="Mata Kuliah" required>
+          <input type="text" id="kelas" placeholder="Kelas" required>
+          <input type="text" id="ruang" placeholder="Ruang" required>
+          <input type="text" id="dosen" placeholder="Dosen" required>
+          <button type="submit" class="btn">Simpan</button>
+        </div>
+      </form>
+
+      <table id="tabelJadwal">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Hari</th>
+            <th>Mulai</th>
+            <th>Selesai</th>
+            <th>Mata Kuliah</th>
+            <th>Kelas</th>
+            <th>Ruang</th>
+            <th>Dosen</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+<footer>
+  🌐 MyWayZone. | 
+  <a href="#">CaraKu.</a> |
+  <a href="#">JalanKu.</a> | 
+  <a href="#">ZonaKu.</a>
+</footer>
+
+  <script src="script.js"></script>
+  <script>
+    // === JADWAL ===
+    const form = document.getElementById('formJadwal');
+    const tabel = document.querySelector('#tabelJadwal tbody');
+    const inputHari = document.getElementById('hari');
+    const inputMulai = document.getElementById('mulai');
+    const inputSelesai = document.getElementById('selesai');
+    const inputMatkul = document.getElementById('matkul');
+    const inputKelas = document.getElementById('kelas');
+    const inputRuang = document.getElementById('ruang');
+    const inputDosen = document.getElementById('dosen');
+    const editIndex = document.getElementById('editIndex');
+
+    let dataJadwal = JSON.parse(localStorage.getItem('jadwal')) || [];
+
+    function renderJadwal() {
+      tabel.innerHTML = "";
+      if (dataJadwal.length === 0) {
+        tabel.innerHTML = `<tr><td colspan="9">Belum ada jadwal kuliah.</td></tr>`;
+        return;
+      }
+
+      dataJadwal.forEach((j, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${j.hari}</td>
+          <td>${j.mulai}</td>
+          <td>${j.selesai}</td>
+          <td>${j.matkul}</td>
+          <td>${j.kelas}</td>
+          <td>${j.ruang}</td>
+          <td>${j.dosen}</td>
+          <td>
+            <button class="btn-edit" onclick="editJadwal(${i})">Edit</button>
+            <button class="btn-del" onclick="hapusJadwal(${i})">Hapus</button>
+          </td>
+        `;
+        tabel.appendChild(tr);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const jadwalBaru = {
+        hari: inputHari.value.trim(),
+        mulai: inputMulai.value.trim(),
+        selesai: inputSelesai.value.trim(),
+        matkul: inputMatkul.value.trim(),
+        kelas: inputKelas.value.trim(),
+        ruang: inputRuang.value.trim(),
+        dosen: inputDosen.value.trim()
+      };
+
+      if (editIndex.value === "") {
+        dataJadwal.push(jadwalBaru);
+      } else {
+        dataJadwal[editIndex.value] = jadwalBaru;
+        editIndex.value = "";
+      }
+
+      localStorage.setItem('jadwal', JSON.stringify(dataJadwal));
+      form.reset();
+      renderJadwal();
+    });
+
+    function editJadwal(i) {
+      const j = dataJadwal[i];
+      inputHari.value = j.hari;
+      inputMulai.value = j.mulai;
+      inputSelesai.value = j.selesai;
+      inputMatkul.value = j.matkul;
+      inputKelas.value = j.kelas;
+      inputRuang.value = j.ruang;
+      inputDosen.value = j.dosen;
+      editIndex.value = i;
+    }
+
+    function hapusJadwal(i) {
+      if (confirm("Yakin ingin menghapus jadwal ini?")) {
+        dataJadwal.splice(i, 1);
+        localStorage.setItem('jadwal', JSON.stringify(dataJadwal));
+        renderJadwal();
+      }
+    }
+
+    renderJadwal();
+  </script>
+</body>
+</html>

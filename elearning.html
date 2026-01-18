@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Learning - MyWayZone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>🌐 MyWayZone</header>
+<nav>
+  <button onclick="navigate('index.html')">🏠 Home</button>
+  <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+  <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+  <button onclick="navigate('tugas.html')">📚 Tugas</button>
+  <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+  <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+</nav>
+
+<main>
+<section>
+  <h2>💻 E-Learning</h2>
+  <form id="formELearning">
+    <div class="form-row">
+      <select id="matkulEL" required>
+        <option value="">-- Mata Kuliah --</option>
+        <option>Sistem Informasi Manajemen</option>
+        <option>Pengolahan Citra Digital</option>
+        <option>Machine Learning</option>
+        <option>Kecerdasan Buatan</option>
+        <option>Teknik Riset Operasional</option>
+        <option>Pemrograman Web I</option>
+        <option>Metode Penelitian</option>
+        <option>Digital Entrepreneurship</option>
+      </select>
+      <select id="pertemuanEL" required></select>
+      <select id="sksEL" required>
+        <option value="">SKS</option>
+        <option>2 SKS</option>
+        <option>3 SKS</option>
+      </select>
+      <input type="text" id="hariTanggalEL" placeholder="Hari & Tanggal" required>
+      <select id="pretestEL" required>
+        <option value="">Pretest</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <select id="soalEL" required>
+        <option value="">Fordis (Soal)</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+      <select id="diskusiEL" required>
+        <option value="">Fordis (Diskusi)</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+      <select id="penugasanEL" required>
+        <option value="">Penugasan Terstruktur</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+        <option>Tidak Ada</option>
+      </select>
+      <select id="posttestEL" required>
+        <option value="">Posttest</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+      <select id="kuisionerEL" required>
+        <option value="">Kuisioner</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+      <button type="submit" class="btn">Simpan</button>
+    </div>
+  </form>
+
+  <table id="tabelELearning">
+    <thead>
+      <tr>
+        <th>No</th><th>Mata Kuliah</th><th>Pertemuan</th><th>SKS</th>
+        <th>Hari & Tanggal</th><th>Pretest</th><th>Soal</th><th>Diskusi</th>
+        <th>Penugasan</th><th>Posttest</th><th>Kuisioner</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+</main>
+
+<footer>
+  🌐 MyWayZone. | 
+  <a href="#">CaraKu.</a> |
+  <a href="#">JalanKu.</a> | 
+  <a href="#">ZonaKu.</a>
+</footer>
+
+<script src="script.js"></script>
+<script>
+const selectPertemuan = document.getElementById("pertemuanEL");
+for(let i=1;i<=21;i++){
+  let opt=document.createElement("option");
+  opt.value=`Pertemuan ${i}`;
+  opt.textContent=`Pertemuan ${i}`;
+  selectPertemuan.appendChild(opt);
+}
+
+const tabelELearning = document.querySelector("#tabelELearning tbody");
+let dataEL = JSON.parse(localStorage.getItem("elearning")) || [];
+function renderELearning(){
+  tabelELearning.innerHTML="";
+  if(dataEL.length===0){
+    tabelELearning.innerHTML="<tr><td colspan='12'>Belum ada data.</td></tr>";
+    return;
+  }
+  dataEL.forEach((d,i)=>{
+    const warna=v=>v==="Sudah"?"#00c851":v==="Tidak Ada"?"#999":"#ff4444";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${i+1}</td>
+      <td>${d.matkulEL}</td>
+      <td>${d.pertemuanEL}</td>
+      <td>${d.sksEL}</td>
+      <td>${d.hariTanggalEL}</td>
+      <td style="color:${warna(d.pretestEL)};">${d.pretestEL}</td>
+      <td style="color:${warna(d.soalEL)};">${d.soalEL}</td>
+      <td style="color:${warna(d.diskusiEL)};">${d.diskusiEL}</td>
+      <td style="color:${warna(d.penugasanEL)};">${d.penugasanEL}</td>
+      <td style="color:${warna(d.posttestEL)};">${d.posttestEL}</td>
+      <td style="color:${warna(d.kuisionerEL)};">${d.kuisionerEL}</td>
+      <td>
+        <button class="btn-edit" onclick="editEL(${i})">Edit</button>
+        <button class="btn-del" onclick="hapusEL(${i})">Hapus</button>
+      </td>
+    `;
+    tabelELearning.appendChild(tr);
+  });
+}
+
+document.getElementById("formELearning").onsubmit=e=>{
+  e.preventDefault();
+  const dataBaru={
+    matkulEL: matkulEL.value,
+    pertemuanEL: pertemuanEL.value,
+    sksEL: sksEL.value,
+    hariTanggalEL: hariTanggalEL.value,
+    pretestEL: pretestEL.value,
+    soalEL: soalEL.value,
+    diskusiEL: diskusiEL.value,
+    penugasanEL: penugasanEL.value,
+    posttestEL: posttestEL.value,
+    kuisionerEL: kuisionerEL.value
+  };
+  dataEL.push(dataBaru);
+  localStorage.setItem("elearning", JSON.stringify(dataEL));
+  e.target.reset();
+  renderELearning();
+};
+
+function editEL(i){
+  const d=dataEL[i];
+  Object.entries(d).forEach(([k,v])=>{
+    if(document.getElementById(k)) document.getElementById(k).value=v;
+  });
+  dataEL.splice(i,1);
+  localStorage.setItem("elearning", JSON.stringify(dataEL));
+  renderELearning();
+}
+
+function hapusEL(i){
+  if(confirm("Yakin ingin menghapus data ini?")){
+    dataEL.splice(i,1);
+    localStorage.setItem("elearning", JSON.stringify(dataEL));
+    renderELearning();
+  }
+}
+
+renderELearning();
+</script>
+</body>
+</html>

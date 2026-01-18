@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tugas Kuliah - MyWayZone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>🌐 MyWayZone</header>
+<nav>
+  <button onclick="navigate('index.html')">🏠 Home</button>
+  <button onclick="navigate('mahasiswa.html')">👩‍🎓 Daftar Mahasiswa</button>
+  <button onclick="navigate('jadwal.html')">📅 Jadwal</button>
+  <button onclick="navigate('tugas.html')">📚 Tugas</button>
+  <button onclick="navigate('elearning.html')">💻 E-Learning</button>
+  <button onclick="navigate('kelompok.html')">👥 Kelompok</button>
+</nav>
+
+<main>
+<section>
+  <h2>📚 Tugas Kuliah</h2>
+
+  <form id="formTugas">
+    <div class="form-row">
+      <input type="hidden" id="editIndex">
+      <select id="matkulTugas" required>
+        <option value="">-- Mata Kuliah --</option>
+        <option>Sistem Informasi Manajemen</option>
+        <option>Pengolahan Citra Digital</option>
+        <option>Machine Learning</option>
+        <option>Kecerdasan Buatan</option>
+        <option>Teknik Riset Operasional</option>
+        <option>Pemrograman Web I</option>
+        <option>Metode Penelitian</option>
+        <option>Digital Entrepreneurship</option>
+      </select>
+      <input type="text" id="namaTugas" placeholder="Nama Tugas" required>
+      <select id="deadline" required>
+        <option value="">Deadline</option>
+        <option>Pertemuan Depan</option>
+        <option>Sebelum UTS</option>
+        <option>Sebelum UAS</option>
+      </select>
+      <select id="statusTugas" required>
+        <option value="">Status</option>
+        <option>Belum</option>
+        <option>Sudah</option>
+      </select>
+      <select id="catatan" required>
+        <option value="">Catatan</option>
+        <option>Kirim Email</option>
+        <option>Kirim Drive</option>
+        <option>Print</option>
+        <option>Tulis Tangan</option>
+        <option>Presentasi</option>
+        <option>Setor Ke Dosen</option>
+      </select>
+      <button type="submit" class="btn">Simpan</button>
+    </div>
+  </form>
+
+  <table id="tabelTugas">
+    <thead>
+      <tr>
+        <th>No</th><th>Mata Kuliah</th><th>Nama Tugas</th><th>Deadline</th>
+        <th>Status</th><th>Catatan</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+</main>
+
+<footer>
+  🌐 MyWayZone. | 
+  <a href="#">CaraKu.</a> |
+  <a href="#">JalanKu.</a> | 
+  <a href="#">ZonaKu.</a>
+</footer>
+
+<script src="script.js"></script>
+<script>
+const form = document.getElementById('formTugas');
+const tabel = document.querySelector('#tabelTugas tbody');
+const matkulTugas = document.getElementById('matkulTugas');
+const namaTugas = document.getElementById('namaTugas');
+const deadline = document.getElementById('deadline');
+const statusTugas = document.getElementById('statusTugas');
+const catatan = document.getElementById('catatan');
+const editIndex = document.getElementById('editIndex');
+
+let dataTugas = JSON.parse(localStorage.getItem('tugas')) || [];
+
+function renderTugas() {
+  tabel.innerHTML = "";
+  if (dataTugas.length === 0) {
+    tabel.innerHTML = `<tr><td colspan="7">Belum ada tugas.</td></tr>`;
+    return;
+  }
+  dataTugas.forEach((t,i)=>{
+    const warna = t.status === "Sudah" ? "#00c851" : "#ff4444";
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${t.matkulTugas}</td>
+      <td>${t.namaTugas}</td>
+      <td>${t.deadline}</td>
+      <td style="color:${warna}; font-weight:bold;">${t.status}</td>
+      <td>${t.catatan}</td>
+      <td>
+        <button class="btn-edit" onclick="editTugas(${i})">Edit</button>
+        <button class="btn-del" onclick="hapusTugas(${i})">Hapus</button>
+      </td>
+    `;
+    tabel.appendChild(tr);
+  });
+}
+
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const tugasBaru = {
+    matkulTugas: matkulTugas.value,
+    namaTugas: namaTugas.value,
+    deadline: deadline.value,
+    status: statusTugas.value,
+    catatan: catatan.value
+  };
+
+  if (editIndex.value === "") dataTugas.push(tugasBaru);
+  else {
+    dataTugas[editIndex.value] = tugasBaru;
+    editIndex.value = "";
+  }
+
+  localStorage.setItem('tugas', JSON.stringify(dataTugas));
+  form.reset();
+  renderTugas();
+});
+
+function editTugas(i){
+  const t = dataTugas[i];
+  matkulTugas.value = t.matkulTugas;
+  namaTugas.value = t.namaTugas;
+  deadline.value = t.deadline;
+  statusTugas.value = t.status;
+  catatan.value = t.catatan;
+  editIndex.value = i;
+}
+
+function hapusTugas(i){
+  if(confirm("Yakin ingin menghapus tugas ini?")){
+    dataTugas.splice(i,1);
+    localStorage.setItem('tugas', JSON.stringify(dataTugas));
+    renderTugas();
+  }
+}
+
+renderTugas();
+</script>
+</body>
+</html>
